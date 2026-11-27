@@ -11,6 +11,11 @@ const chosenSession = (page: Page) =>
 const selectSubTDay = (page: Page) =>
   page.getByRole('listitem').getByRole('button', { name: /Sub-threshold/ }).first().click()
 
+async function signOut(page: Page) {
+  await page.getByRole('button', { name: 'Account', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Sign out' }).click()
+}
+
 async function planAWeek(page: Page) {
   await page.goto('/')
   await page.getByLabel('Weekly Duration hours').fill('7')
@@ -69,14 +74,14 @@ test("a Guest who signs up keeps their plan as the account's plan", async ({ pag
   await page.getByLabel('Password').fill('password123')
   await page.getByRole('button', { name: 'Sign up' }).click()
 
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible()
   expect(await guestPlan(page)).toBeNull()
   await page.reload()
   await expect(page.getByLabel('Weekly Duration hours')).toHaveValue('7')
   await selectSubTDay(page)
   await expect(chosenSession(page)).toBeVisible()
 
-  await page.getByRole('button', { name: 'Sign out' }).click()
+  await signOut(page)
   await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
   await expect(page.getByLabel('Weekly Duration hours')).toHaveValue('6')
 })
@@ -89,15 +94,15 @@ test('signing out and back in shows the account plan', async ({ page }) => {
   await page.getByLabel('Email').fill('returning@example.com')
   await page.getByLabel('Password').fill('password123')
   await page.getByRole('button', { name: 'Sign up' }).click()
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible()
 
-  await page.getByRole('button', { name: 'Sign out' }).click()
+  await signOut(page)
   await page.getByRole('link', { name: 'Sign in' }).first().click()
   await page.getByLabel('Email').fill('returning@example.com')
   await page.getByLabel('Password').fill('password123')
   await page.getByRole('main').getByRole('button', { name: 'Sign in' }).click()
 
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible()
   await expect(page.getByLabel('Weekly Duration hours')).toHaveValue('7')
   await expect(page.getByLabel('5K Time')).toHaveValue('19:45')
   await selectSubTDay(page)
