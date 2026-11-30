@@ -1,8 +1,17 @@
-import { LogOutIcon } from 'lucide-react'
+import { useState } from 'react'
+import { LogOutIcon, Trash2Icon, UserIcon } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { cn } from 'cn'
+import { DeleteAccountDialog } from '@/components/delete-account-dialog'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
 const ON_BRAND = 'hover:bg-brand-foreground/15 hover:text-brand-foreground'
 
@@ -47,26 +56,42 @@ export function AppHeader({
         ))}
       </nav>
       <div className="ml-auto flex items-center gap-1 text-sm">
-        {user && <span className="mr-2 opacity-80 max-sm:hidden">{user.name}</span>}
         <ThemeToggle className={ON_BRAND} />
         {showSignIn && (
           <Button variant="ghost" size="sm" className={ON_BRAND} asChild>
             <Link to="/sign-in">Sign in</Link>
           </Button>
         )}
-        {onSignOut && (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className={ON_BRAND}
-            aria-label="Sign out"
-            title="Sign out"
-            onClick={onSignOut}
-          >
-            <LogOutIcon />
-          </Button>
-        )}
+        {user && onSignOut && <AccountMenu name={user.name} onSignOut={onSignOut} />}
       </div>
     </header>
+  )
+}
+
+function AccountMenu({ name, onSignOut }: { name: string; onSignOut: () => void }) {
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  return (
+    <>
+      <DropdownMenu modal={false}>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="sm" className={ON_BRAND} aria-label="Account">
+            <UserIcon />
+            <span className="max-sm:hidden">{name}</span>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-auto">
+          <DropdownMenuItem onSelect={onSignOut}>
+            <LogOutIcon />
+            Sign out
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem variant="destructive" onSelect={() => setDeleteOpen(true)}>
+            <Trash2Icon />
+            Delete account…
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <DeleteAccountDialog open={deleteOpen} onOpenChange={setDeleteOpen} />
+    </>
   )
 }
