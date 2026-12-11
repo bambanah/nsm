@@ -52,14 +52,17 @@ function HowItWorks() {
         <div className="flex flex-col gap-3">
           <h1 className="text-3xl font-extrabold tracking-tight">How this works</h1>
           <p>
-            The planner turns a Weekly Duration of {hours(MIN_WEEKLY_DURATION_MINUTES)} to{' '}
-            {hours(MAX_WEEKLY_DURATION_MINUTES)} into a Week of Norwegian Singles Method training.
-            This page sets out the rules it applies, in the order it applies them. For the method
+            You tell the planner how much time you want to run each week, anywhere from{' '}
+            {hours(MIN_WEEKLY_DURATION_MINUTES)} to {hours(MAX_WEEKLY_DURATION_MINUTES)}, and it
+            builds a Week of Norwegian Singles Method training from that time. This page explains
+            each step the planner takes, in the order it takes them. To learn about the method
             itself, read the <ExternalLink href={NSM_GUIDE}>Norwegian Singles guide</ExternalLink>.
           </p>
           <p>
-            The rules follow the guide and sirpoc's posts in the original LetsRun thread. Where the
-            sources leave a number open, the planner picks one and marks it <em>planner choice</em>.
+            The planner follows the guide and the posts sirpoc wrote in the original LetsRun thread
+            about the method. Those sources leave some details open, such as exact rep lengths or
+            which days to train on. Where they do, the planner makes its own choice, and this page
+            labels it <em>planner choice</em> so you can tell it apart from the method itself.
           </p>
           <p>
             <Link to="/" className="font-semibold text-primary hover:underline">
@@ -70,17 +73,20 @@ function HowItWorks() {
 
         <Section id="budget" title="Sub-threshold budget">
           <p>
-            <strong>Sub-threshold Work</strong> is the Week's rep minutes. Warm-ups, cool-downs and
-            Recoveries count as easy time. <strong>Sub-threshold Share</strong> is Sub-threshold
-            Work as a percentage of the Week's total running time.
+            <strong>Sub-threshold Work</strong> is the total time you spend running reps across the
+            Week. Warm-ups, cool-downs and the Recoveries between reps all count as easy running.{' '}
+            <strong>Sub-threshold Share</strong> is your Sub-threshold Work as a percentage of your
+            total running time for the Week.
           </p>
           <p>
-            NSM suggests 20-25% of weekly time once established; the planner aims for{' '}
-            {SUB_THRESHOLD_PERCENT}% up to {hours(TAPER_FROM_MINUTES)} (<em>planner choice</em>).
-            Above that the target eases to {MIN_SUB_THRESHOLD_PERCENT}% at{' '}
-            {hours(MAX_WEEKLY_DURATION_MINUTES)}, because the sources say quality settles nearer
-            20-22% as weekly time rises, rather than Sub-threshold Sessions growing to hold the
-            share:
+            The guide suggests that once you are established in the method, 20-25% of your weekly
+            time should be sub-threshold. The planner aims for {SUB_THRESHOLD_PERCENT}% for Weekly
+            Durations up to {hours(TAPER_FROM_MINUTES)} (<em>planner choice</em>). Above that, the
+            target gradually drops to {MIN_SUB_THRESHOLD_PERCENT}% at{' '}
+            {hours(MAX_WEEKLY_DURATION_MINUTES)}. This follows the sources, which say that as weekly
+            time goes up, the share of sub-threshold running tends to settle nearer 20-22%, rather
+            than the sessions growing longer to keep the share the same. The planner works out the
+            target like this:
           </p>
           <Formula>
             target = {SUB_THRESHOLD_PERCENT}% − {SUB_THRESHOLD_PERCENT - MIN_SUB_THRESHOLD_PERCENT}{' '}
@@ -88,35 +94,45 @@ function HowItWorks() {
             {MAX_WEEKLY_DURATION_MINUTES - TAPER_FROM_MINUTES}
           </Formula>
           <p>
-            A Week is accepted within ±{TOLERANCE} points of the target (<em>planner choice</em>).
-            If no draw of sessions gets that close, the planner uses the closest one.
+            The planner accepts a Week if its Sub-threshold Share is within {TOLERANCE} percentage
+            points of the target, above or below (<em>planner choice</em>). If none of the session
+            combinations it tries gets that close, it uses the closest one.
           </p>
         </Section>
 
         <Section id="sessions" title="Sub-threshold Sessions">
           <p>
-            Every Week has {SUB_THRESHOLD_SESSIONS} Sub-threshold Sessions: the third is what builds
-            extra load week in, week out. Each is a warm-up, reps with a Recovery between them, and
-            a cool-down. Warm-up and cool-down are set in Plan Settings,{' '}
-            {MIN_WARM_UP_COOL_DOWN_MINUTES} to {MAX_WARM_UP_COOL_DOWN_MINUTES} min each (
-            <em>planner choice</em>).
+            Every Week has {SUB_THRESHOLD_SESSIONS} Sub-threshold Sessions. Running a third session
+            each week is what lets you build up more training load over time. Each session is a
+            warm-up, a set of reps with a short Recovery after each rep except the last, and a
+            cool-down. You set the length of the warm-up and cool-down in Plan Settings, anywhere
+            from {MIN_WARM_UP_COOL_DOWN_MINUTES} to {MAX_WARM_UP_COOL_DOWN_MINUTES} minutes each (
+            <em>planner choice</em>). A session's total time is:
           </p>
           <Formula>
             session = warm-up + reps × rep minutes + (reps − 1) × Recovery + cool-down
           </Formula>
           <p>
-            Recoveries are whole minutes within the guide's ranges of 60 s for short reps, 60-90 s
-            for medium and 90-120 s for long (<em>planner choice</em>). They are short so the effort
-            stays steady while you do more work than a continuous tempo run would allow.
+            Each Recovery is a whole number of minutes, within the ranges the guide gives: 60
+            seconds for short reps, 60-90 seconds for medium reps and 90-120 seconds for long reps (
+            <em>planner choice</em>). Recoveries are kept short so that your effort stays steady
+            through the session, while the breaks still let you run more time at this effort than
+            you could in one continuous tempo run.
           </p>
           <p>
-            The planner picks one 30K session at random, then the 15K and HM sessions closest to
-            half of the remaining budget each (<em>planner choice</em>). Up to{' '}
-            {hours(SESSION_CAP_UNTIL_MINUTES)} no session has more than {SESSION_WORK_CAP_MINUTES}{' '}
-            rep minutes (<em>planner choice</em>, matching what sirpoc ran at 7h); above that the
-            easing target limits growth instead. Mixing Rep Lengths is for variety: every Rep Format
-            aims for the same sub-threshold effort. The Rep Formats below are a{' '}
-            <em>planner choice</em> within the guide's rep durations of about 3, 6 and 10 minutes.
+            To build the Week, the planner first picks one 30K session at random. It then picks the
+            15K session and the HM session that each come closest to half of the sub-threshold time
+            that is left (<em>planner choice</em>). For Weekly Durations up to{' '}
+            {hours(SESSION_CAP_UNTIL_MINUTES)}, no session has more than {SESSION_WORK_CAP_MINUTES}{' '}
+            minutes of reps (<em>planner choice</em>, matching what sirpoc ran at 7h). Above{' '}
+            {hours(SESSION_CAP_UNTIL_MINUTES)}, the falling target described above is what keeps
+            sessions from growing too long.
+          </p>
+          <p>
+            The three Rep Lengths are there for variety: every Rep Format is meant to be run at the
+            same sub-threshold effort. The guide describes reps of about 3, 6 and 10 minutes, and
+            the Rep Formats in the table below are the planner's picks within those durations (
+            <em>planner choice</em>).
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-left">
@@ -149,27 +165,43 @@ function HowItWorks() {
             </table>
           </div>
           <p>
-            New to structured intensity? The sources suggest starting with two sessions: run one of
-            the three as an Easy Run at first.
+            You can swap the planner's pick for any Sub-threshold Session with a Rep Format of your
+            own. This is called a <strong>Session Choice</strong>. Open the session in your Week and
+            choose a Rep Format from the list. Next to each option, the list shows the Sub-threshold
+            Share your Week would have with it, so you can see how far a choice moves you from the
+            target. For Weekly Durations up to {hours(SESSION_CAP_UNTIL_MINUTES)}, Rep Formats with
+            more than {SESSION_WORK_CAP_MINUTES} minutes of reps are greyed out, because they go
+            over the per-session limit described above. Your Weekly Duration stays the same, so a
+            longer or shorter session changes the length of your Easy Runs and Long Run to match. A
+            Session Choice stays in place until that day is no longer a Sub-threshold Session, for
+            example after you change your Day Preferences or reshuffle. To go back to the planner's
+            pick, choose the option marked (planner).
+          </p>
+          <p>
+            If you are new to structured hard running, the sources suggest starting with two
+            sessions a week. To do that, run one of the three sessions as an Easy Run at first.
           </p>
         </Section>
 
         <Section id="days" title="Placing the days">
           <p>
-            Sub-threshold Sessions never fall on consecutive days (Sunday and Monday count), so an
-            easy day follows each one. Each session is sized so that one easy day is enough to
-            recover. With no Day Preferences they go on Tuesday, Thursday and Saturday, like the
-            guide's example week (<em>planner choice</em>). Reshuffle changes which session lands on
-            which day.
+            Sub-threshold Sessions are never on back-to-back days, and that includes Sunday followed
+            by Monday. This means there is always an easy day after each session, and each session
+            is sized so that one easy day is enough to recover from it. If you have not set any Day
+            Preferences, the sessions go on Tuesday, Thursday and Saturday, the same days as the
+            example week in the guide (<em>planner choice</em>). Reshuffling changes which session
+            falls on which day.
           </p>
         </Section>
 
         <Section id="long-run" title="Long Run">
           <p>
-            The Long Run is {LONG_RUN_RATIO} × an Easy Run, as Copeland suggests, but never under{' '}
-            {MIN_LONG_RUN_MINUTES} or over {MAX_LONG_RUN_MINUTES} min (<em>planner choice</em>, in
-            line with the guide's examples). It stays modest so it does not take away from the three
-            sessions.
+            The Long Run is {LONG_RUN_RATIO} times as long as an Easy Run, as Copeland suggests. It
+            is never shorter than {MIN_LONG_RUN_MINUTES} minutes or longer than{' '}
+            {MAX_LONG_RUN_MINUTES} minutes (<em>planner choice</em>, in line with the guide's
+            examples). The Long Run is kept fairly modest so that it does not take energy away from
+            the three Sub-threshold Sessions. The planner works out the Long Run and the Easy Runs
+            like this:
           </p>
           <Formula>
             base Easy Run = (Weekly Duration − session minutes) ÷ (Easy Run days + {LONG_RUN_RATIO})
@@ -180,36 +212,42 @@ function HowItWorks() {
             Easy Run = (Weekly Duration − session minutes − Long Run) ÷ Easy Run days
           </Formula>
           <p>
-            At lower Weekly Durations the {MIN_LONG_RUN_MINUTES} min minimum makes it more than{' '}
-            {LONG_RUN_RATIO} × an Easy Run, and at higher ones the {MAX_LONG_RUN_MINUTES} min
-            maximum makes it less. It goes on Sunday, as in the guide's example week, or Saturday if
-            Sunday is taken, then any free day (<em>planner choice</em>).
+            Because of those limits, at lower Weekly Durations the {MIN_LONG_RUN_MINUTES}-minute
+            minimum makes the Long Run more than {LONG_RUN_RATIO} times an Easy Run, and at higher
+            Weekly Durations the {MAX_LONG_RUN_MINUTES}-minute maximum makes it less. The Long Run
+            goes on Sunday, as in the guide's example week. If Sunday is already taken, it goes on
+            Saturday, and if Saturday is taken too, it goes on any free day (<em>planner choice</em>
+            ).
           </p>
         </Section>
 
         <Section id="easy-runs" title="Easy Runs and Rest Days">
           <p>
-            The remaining time is split evenly into Easy Runs on the other days. Easy Runs of{' '}
-            {SHORT_EASY_RUN_MINUTES} min or less are combined in pairs, and each freed day becomes a
-            Rest Day (<em>planner choice</em>).
+            The time left after the Sub-threshold Sessions and the Long Run is split evenly into
+            Easy Runs on the remaining days. If that would make Easy Runs of{' '}
+            {SHORT_EASY_RUN_MINUTES} minutes or less, the planner joins them in pairs, so each pair
+            becomes one longer Easy Run and the day it frees up becomes a Rest Day (
+            <em>planner choice</em>).
           </p>
           <p>
-            Around 8h and above the sources suggest easy doubles rather than ever-longer single
-            runs; the planner plans one run per day.
+            At around 8h a week and above, the sources suggest adding easy doubles (two runs in one
+            day) rather than making single runs longer and longer. The planner does not do this: it
+            always plans one run per day.
           </p>
         </Section>
 
         <Section id="day-preferences" title="Day Preferences">
+          <p>You can set a Day Preference for each day of the week in Plan Settings:</p>
           <ul className="flex list-disc flex-col gap-1 pl-5">
             <li>
-              <strong>Default</strong>: the planner decides.
+              <strong>Default</strong>: the planner decides what goes on this day.
             </li>
             <li>
               <strong>Rest</strong>: no run.
             </li>
             <li>
-              <strong>Easy</strong>: an Easy Run, or a Rest Day if short Easy Runs are combined.
-              Never the Long Run or a Sub-threshold Session.
+              <strong>Easy</strong>: an Easy Run, or a Rest Day if the planner has joined short Easy
+              Runs together. It is never the Long Run or a Sub-threshold Session.
             </li>
             <li>
               <strong>Long</strong>: the Long Run.
@@ -219,77 +257,89 @@ function HowItWorks() {
             </li>
           </ul>
           <p>
-            At most {DAY_PREFERENCE_LIMITS.rest} Rest, {DAY_PREFERENCE_LIMITS.easy} Easy,{' '}
-            {DAY_PREFERENCE_LIMITS.long} Long and {DAY_PREFERENCE_LIMITS.subT} SubT days, and SubT
-            days cannot be next to each other. The Rest and Easy limits are a{' '}
-            <em>planner choice</em>; the guide's six-day week has one rest day.
+            You can set at most {DAY_PREFERENCE_LIMITS.rest} days to Rest,{' '}
+            {DAY_PREFERENCE_LIMITS.easy} to Easy, {DAY_PREFERENCE_LIMITS.long} to Long and{' '}
+            {DAY_PREFERENCE_LIMITS.subT} to SubT, and two SubT days cannot be next to each other.
+            The limits on Rest and Easy days are a <em>planner choice</em>; the guide's example week
+            has six running days and one rest day.
           </p>
         </Section>
 
         <Section id="pacing" title="Pacing">
           <p>
-            A session's Rep Length names the race pace for its reps: @15K is 15K race pace, @HM
-            half-marathon race pace and @30K 30K race pace. The guide gives a band for each, 12-15K,
-            20K to half-marathon and 25-30K; each Rep Length is named after the slowest pace in its
-            band, in line with the guide's advice to start at the slower end (
-            <em>planner choice</em>
-            ). Enter a 5K Time in Plan Settings and the planner shows each Rep Pace, on the settings
-            summary and on each Sub-threshold Session's breakdown. Use a recent 5K race or time
-            trial that reflects your current fitness, not a personal best or goal time.
+            Each session's Rep Length tells you the race pace to run its reps at: @15K means your
+            15K race pace, @HM your half-marathon race pace and @30K your 30K race pace. The guide
+            gives a range of race paces for each kind of rep: 12-15K, 20K to half-marathon, and
+            25-30K. The planner names each Rep Length after the slowest pace in its range, because
+            the guide advises starting at the slower end (<em>planner choice</em>).
           </p>
           <p>
-            The guide says to use equivalent race paces from current fitness, and links to the{' '}
+            If you enter a 5K Time in Plan Settings, the planner shows the Rep Pace for each
+            session, both in the settings summary and in each Sub-threshold Session's breakdown. Use
+            a recent 5K race or time trial that reflects your current fitness, not a personal best
+            or a goal time.
+          </p>
+          <p>
+            The guide says to base your paces on equivalent race times for your current fitness, and
+            links to the{' '}
             <ExternalLink href="https://lactrace.com/norwegian-singles">
               Lactrace calculator
-            </ExternalLink>
-            . Like Lactrace, the planner finds the 15K, half-marathon and 30K times equivalent to
-            your 5K Time with Jack Daniels' VDOT formula. Each Rep Pace runs from that race pace to{' '}
-            {REP_PACE_WIDTH_PERCENT}% slower, or {REP_PACE_FIXED_WIDTH_SECONDS} s/km slower at{' '}
-            {formatDuration(REP_PACE_FIXED_WIDTH_FROM_SECONDS)}/km and slower (
-            <em>planner choice</em>, matching Lactrace).
+            </ExternalLink>{' '}
+            for this. The planner works the same way as Lactrace: it uses Jack Daniels' VDOT formula
+            to find the 15K, half-marathon and 30K times that match your 5K Time. Each Rep Pace is a
+            range from that race pace to {REP_PACE_WIDTH_PERCENT}% slower. For paces of{' '}
+            {formatDuration(REP_PACE_FIXED_WIDTH_FROM_SECONDS)}/km or slower, the range is a fixed{' '}
+            {REP_PACE_FIXED_WIDTH_SECONDS} seconds per km instead (<em>planner choice</em>, matching
+            Lactrace).
           </p>
           <p>
-            The paces are starting estimates. The{' '}
+            Treat these paces as a starting point. The{' '}
             <ExternalLink href={NSM_GUIDE}>Norwegian Singles guide</ExternalLink> advises starting
-            at the slower end, reassessing with a race or time trial every 4-8 weeks, and checking
-            heart rate and effort as you go.
+            at the slower end of each range, retesting with a race or time trial every 4-8 weeks,
+            and keeping an eye on your heart rate and how hard the effort feels as you go.
           </p>
           <p>
-            Easy Runs, Long Runs, warm-ups and cool-downs Sync with a target of{' '}
-            {DEFAULT_EASY_HEART_RATE_MIN_PERCENT}-{DEFAULT_EASY_HEART_RATE_MAX_PERCENT}% of maximum
-            heart rate, taken from your intervals.icu settings. The guide caps easy running at about{' '}
-            {DEFAULT_EASY_HEART_RATE_MAX_PERCENT}% of measured maximum heart rate, a ceiling rather
-            than a goal; the {DEFAULT_EASY_HEART_RATE_MIN_PERCENT}% floor gives intervals.icu a
-            range to show (<em>planner choice</em>).
+            When the planner Syncs a Week to intervals.icu, your Easy Runs, Long Runs, warm-ups and
+            cool-downs get a heart rate target of {DEFAULT_EASY_HEART_RATE_MIN_PERCENT}-
+            {DEFAULT_EASY_HEART_RATE_MAX_PERCENT}% of your maximum heart rate, using the maximum
+            heart rate in your intervals.icu settings. The guide caps easy running at about{' '}
+            {DEFAULT_EASY_HEART_RATE_MAX_PERCENT}% of your measured maximum heart rate. That number
+            is a ceiling to stay under, not a goal to aim for. The{' '}
+            {DEFAULT_EASY_HEART_RATE_MIN_PERCENT}% lower end is only there so that intervals.icu has
+            a range to show (<em>planner choice</em>).
           </p>
           <p>
-            You can set your own Easy Heart Rate in the planner, and Syncs use it instead. This is
-            your choice, not part of the method: the guide never raises the cap for conditions, and
-            instead suggests slowing down and checking your breathing and how you feel.
+            You can set your own Easy Heart Rate in the planner, and Syncs will use it instead. This
+            is your own choice and not part of the method. The guide never raises the cap for
+            conditions; instead, it suggests slowing down and paying attention to your breathing and
+            how you feel.
           </p>
           <p>
-            With a 5K Time, the planner also shows an Easy Pace for Easy Runs, Long Runs, warm-ups
-            and cool-downs. sirpoc ran them all at roughly the same pace,{' '}
+            If you have entered a 5K Time, the planner also shows an Easy Pace for Easy Runs, Long
+            Runs, warm-ups and cool-downs. sirpoc ran all of these at roughly the same pace:{' '}
             <ExternalLink href="https://www.letsrun.com/forum/flat_read.php?thread=12130781&page=6#post-130">
               {EASY_PACE_MAS_PERCENT}% of maximal aerobic speed
             </ExternalLink>
-            , estimated from your 5K Time as Jack Daniels' vVO2max (<em>planner choice</em>). Like
-            the heart rate cap, it is a ceiling, not a goal. The guide says Copeland now prefers the
-            heart rate cap, since a pace can still lead runners to push too hard, so Synced easy
-            running keeps heart rate as its only target.
+            . The planner estimates your maximal aerobic speed from your 5K Time, using Jack
+            Daniels' vVO2max (<em>planner choice</em>). Like the heart rate cap, Easy Pace is a
+            limit to stay under, not a goal. The guide says Copeland now prefers the heart rate cap
+            to a pace, because a pace can still lead runners to push too hard. For that reason, when
+            the planner Syncs your easy running, heart rate is the only target it sets.
           </p>
           <p>
-            The Week's Weekly Distance counts its easy minutes at Easy Pace and its rep minutes at
-            the middle of their Rep Pace, with Recoveries counted as no distance (
-            <em>planner choice</em>). Because Easy Pace is a ceiling, it is an upper-bound estimate.
+            The Week's Weekly Distance is an estimate. It counts your easy running at Easy Pace,
+            your reps at the middle of their Rep Pace range, and your Recoveries as no distance (
+            <em>planner choice</em>). Because Easy Pace is the fastest your easy running should be,
+            Weekly Distance is the most you are likely to cover, and you will usually cover the same
+            or less.
           </p>
         </Section>
 
         <Section id="shuffle" title="Shuffle">
           <p>
-            The Week is derived from your Plan Settings, so it always comes out the same until you
-            change them. Reshuffle gives a fresh Week, with different Rep Formats and sessions on
-            different days; reshuffle between Syncs for variety from week to week.
+            Your Week is built from your Plan Settings, so it stays the same until you change them.
+            Reshuffling gives you a new Week, with different Rep Formats and sessions on different
+            days. If you want some variety from one week to the next, reshuffle between Syncs.
           </p>
         </Section>
       </main>
