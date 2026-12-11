@@ -1,68 +1,12 @@
 {
   "version": "7",
-  "dialect": "postgresql",
+  "dialect": "sqlite",
   "entries": [
     {
       "idx": 0,
-      "version": "7",
-      "when": 1790939972653,
-      "tag": "0000_gifted_lady_bullseye",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1790995259537,
-      "tag": "0001_glossy_stone_men",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1790998258124,
-      "tag": "0002_nosy_black_queen",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1791261926829,
-      "tag": "0003_delete_dated_session_choices",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1791261931389,
-      "tag": "0004_supreme_justice",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1791262044319,
-      "tag": "0005_crazy_thunderball",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1793078228680,
-      "tag": "0006_real_harrier",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "7",
-      "when": 1794181935306,
-      "tag": "0007_busy_thor",
-      "breakpoints": true
-    },
-    {
-      "idx": 8,
-      "version": "7",
-      "when": 1794882844489,
-      "tag": "0008_daily_kate_bishop",
+      "version": "6",
+      "when": 1796960447830,
+      "tag": "0000_init",
       "breakpoints": true
     }
   ]

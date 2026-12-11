@@ -1,18 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
-import pg from 'pg'
-import { databaseUrl } from '../playwright.config'
+import { sql } from './db'
 
 test('loads the app', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('link', { name: 'NSM', exact: true })).toBeVisible()
 })
-
-async function sql(query: string) {
-  const client = new pg.Client(databaseUrl)
-  await client.connect()
-  await client.query(query)
-  await client.end()
-}
 
 // Keys are only saved once intervals.icu accepts them, so store one that cannot be decrypted.
 const saveUnreadableApiKey = () =>
@@ -117,7 +109,7 @@ test('a saved API key can be changed or kept', async ({ page }) => {
 test('the Sync section shows the latest successful Sync', async ({ page }) => {
   await sql(
     `INSERT INTO sync_records (user_id, ran_at, monday, trigger, outcome)
-     SELECT id, now() - interval '3 hours', '2026-11-09', 'manual', 'succeeded'
+     SELECT id, cast((unixepoch('subsecond') - 3 * 3600) * 1000 as integer), '2026-11-09', 'manual', 'succeeded'
      FROM "user" WHERE email = 'runner@example.com'`,
   )
   await openPlannedWeek(page)
@@ -140,7 +132,7 @@ test('the Week shows the dates of the Synced Week and can Sync again when it dif
   await saveUnreadableApiKey()
   await sql(
     `INSERT INTO sync_records (user_id, ran_at, monday, trigger, outcome, fingerprint)
-     SELECT id, now(), '${nextMonday.toLocaleDateString('en-CA')}', 'scheduled', 'succeeded', 'stale'
+     SELECT id, cast(unixepoch('subsecond') * 1000 as integer), '${nextMonday.toLocaleDateString('en-CA')}', 'scheduled', 'succeeded', 'stale'
      FROM "user" WHERE email = 'runner@example.com'`,
   )
   await openPlannedWeek(page)

@@ -6,6 +6,7 @@
     "drizzle/meta",
     "pnpm-lock.yaml",
     "*.md",
-    "src/db/auth-schema.ts"
+    "src/db/auth-schema.ts",
+    "worker-configuration.d.ts"
   ]
 }

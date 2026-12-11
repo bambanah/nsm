@@ -7,10 +7,13 @@ import { nitro } from 'nitro/vite'
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
+  build: { rolldownOptions: { external: ['cloudflare:workers'] } },
   plugins: [
     tailwindcss(),
     tanstackStart(),
     nitro({
+      preset: 'cloudflare_module',
+      cloudflare: { dev: { persistDir: process.env.WRANGLER_PERSIST_DIR } },
       experimental: { tasks: true },
       tasks: {
         'scheduled-sync': {

@@ -1,6 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import pg from 'pg'
-import { databaseUrl } from '../playwright.config'
+import { sql } from './db'
 
 test.use({ storageState: { cookies: [], origins: [] } })
 
@@ -8,15 +7,11 @@ const EMAIL = 'deleted-runner@example.com'
 const PASSWORD = 'password123'
 
 async function planSettingsCount() {
-  const client = new pg.Client(databaseUrl)
-  await client.connect()
-  const { rows } = await client.query(
-    `SELECT count(*)::int AS count FROM plan_settings
-     JOIN "user" ON "user".id = plan_settings.user_id WHERE "user".email = $1`,
-    [EMAIL],
+  const [{ count }] = await sql<{ count: number }>(
+    `SELECT count(*) AS count FROM plan_settings
+     JOIN "user" ON "user".id = plan_settings.user_id WHERE "user".email = '${EMAIL}'`,
   )
-  await client.end()
-  return rows[0].count as number
+  return count
 }
 
 const signUp = (page: Page) =>
