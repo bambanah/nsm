@@ -10,6 +10,7 @@
     "build": "vite build",
     "preview": "wrangler dev --persist-to .wrangler/state --env-file .env",
     "cf:deploy": "run-s build db:migrate:remote && wrangler deploy",
+    "cf:preview": "pnpm db:migrate:preview && wrangler preview",
     "lint": "oxlint",
     "format": "oxfmt",
     "typecheck": "tsc --noEmit",
@@ -18,6 +19,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "wrangler d1 migrations apply nsm --local -c wrangler.jsonc",
     "db:migrate:remote": "wrangler d1 migrations apply nsm --remote -c wrangler.jsonc",
+    "db:migrate:preview": "wrangler d1 migrations apply PREVIEW_DB --remote -c wrangler.preview-migrations.jsonc",
     "cf-typegen": "wrangler types -c wrangler.jsonc",
     "prepare": "husky && wrangler types -c wrangler.jsonc"
   },
