@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nsm",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nsm",
+      "database_id": "361ff135-48e1-488f-9fe9-22f7ac53a57b",
+      "migrations_dir": "drizzle",
+    },
+  ],
+}

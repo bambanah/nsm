@@ -5,7 +5,7 @@ description: Capture before/after screenshots of a view in this app, for a PR's 
 
 # Screenshots
 
-Run two dev servers against the e2e database, one on the base branch and one on the PR branch, and screenshot the same URL on each. Start Postgres as the README describes. The e2e database is already migrated once `pnpm test:e2e` has run.
+Run two dev servers against the e2e database, one on the base branch and one on the PR branch, and screenshot the same URL on each. The e2e database is a local D1 copy in `.wrangler/e2e`, migrated once `pnpm test:e2e` has run.
 
 1. Take the **before** shot from the base branch, checked out in this checkout with `git switch --detach origin/main` (the working tree must be clean). A `git worktree` with `node_modules` symlinked in will not work: pnpm's store breaks nitro's dev entry, and the server fails with "Failed to load url ... dev-entry.mjs".
 2. Start each server with the `webServer.env` values from `playwright.config.ts`, a free port, and `BETTER_AUTH_URL` set to `http://localhost:<that port>`: `npx vite dev --port <port>`, in the background. Wait until `curl localhost:<port>` responds.

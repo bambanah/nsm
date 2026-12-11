@@ -1,15 +1,5 @@
-import {
-  boolean,
-  date,
-  index,
-  integer,
-  jsonb,
-  pgTable,
-  primaryKey,
-  serial,
-  text,
-  timestamp,
-} from 'drizzle-orm/pg-core'
+import { sql } from 'drizzle-orm'
+import { index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 import {
   DEFAULT_EASY_HEART_RATE_MAX_PERCENT,
   DEFAULT_EASY_HEART_RATE_MIN_PERCENT,
@@ -21,14 +11,18 @@ import { user } from './auth-schema'
 
 export * from './auth-schema'
 
-export const planSettings = pgTable('plan_settings', {
+const now = sql`(cast(unixepoch('subsecond') * 1000 as integer))`
+
+export const planSettings = sqliteTable('plan_settings', {
   userId: text('user_id')
     .primaryKey()
     .references(() => user.id, { onDelete: 'cascade' }),
   weeklyDurationMinutes: integer('weekly_duration_minutes').notNull(),
   warmUpMinutes: integer('warm_up_minutes').notNull(),
   coolDownMinutes: integer('cool_down_minutes').notNull(),
-  dayPreferences: jsonb('day_preferences').$type<PlanSettings['dayPreferences']>().notNull(),
+  dayPreferences: text('day_preferences', { mode: 'json' })
+    .$type<PlanSettings['dayPreferences']>()
+    .notNull(),
   shuffle: integer('shuffle').notNull(),
   easyHeartRateMinPercent: integer('easy_heart_rate_min_percent')
     .default(DEFAULT_EASY_HEART_RATE_MIN_PERCENT)
@@ -37,10 +31,10 @@ export const planSettings = pgTable('plan_settings', {
     .default(DEFAULT_EASY_HEART_RATE_MAX_PERCENT)
     .notNull(),
   fiveKSeconds: integer('five_k_seconds'),
-  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).default(now).notNull(),
 })
 
-export const sessionChoices = pgTable(
+export const sessionChoices = sqliteTable(
   'session_choices',
   {
     userId: text('user_id')
@@ -50,40 +44,40 @@ export const sessionChoices = pgTable(
     repLength: text('rep_length').$type<RepLength>().notNull(),
     reps: integer('reps').notNull(),
     repMinutes: integer('rep_minutes').notNull(),
-    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).default(now).notNull(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.weekday] })],
 )
 
-export const intervalsConnections = pgTable('intervals_connections', {
+export const intervalsConnections = sqliteTable('intervals_connections', {
   userId: text('user_id')
     .primaryKey()
     .references(() => user.id, { onDelete: 'cascade' }),
   apiKeyEncrypted: text('api_key_encrypted').notNull(),
-  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).default(now).notNull(),
 })
 
-export const scheduledSyncs = pgTable('scheduled_syncs', {
+export const scheduledSyncs = sqliteTable('scheduled_syncs', {
   userId: text('user_id')
     .primaryKey()
     .references(() => user.id, { onDelete: 'cascade' }),
-  enabled: boolean('enabled').notNull(),
+  enabled: integer('enabled', { mode: 'boolean' }).notNull(),
   weekday: text('weekday').$type<Weekday>().notNull(),
   hour: integer('hour').notNull(),
   timeZone: text('time_zone').notNull(),
-  savedAt: timestamp('saved_at').notNull(),
-  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  savedAt: integer('saved_at', { mode: 'timestamp_ms' }).notNull(),
+  updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).default(now).notNull(),
 })
 
-export const syncRecords = pgTable(
+export const syncRecords = sqliteTable(
   'sync_records',
   {
-    id: serial('id').primaryKey(),
+    id: integer('id').primaryKey({ autoIncrement: true }),
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
-    ranAt: timestamp('ran_at').notNull(),
-    monday: date('monday').notNull(),
+    ranAt: integer('ran_at', { mode: 'timestamp_ms' }).notNull(),
+    monday: text('monday').notNull(),
     trigger: text('trigger').$type<'manual' | 'scheduled'>().notNull(),
     outcome: text('outcome').$type<'succeeded' | 'failed' | 'skipped'>().notNull(),
     error: text('error'),
