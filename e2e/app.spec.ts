@@ -79,7 +79,11 @@ test('a runner without an API key cannot Sync now or turn on Scheduled Sync', as
 }) => {
   const context = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } })
   await context.request.post('/api/auth/sign-up/email', {
-    data: { name: 'Keyless Runner', email: 'keyless@example.com', password: 'password123' },
+    data: {
+      name: 'Keyless Runner',
+      email: 'keyless@example.com',
+      password: 'violet-harbour-lantern-42',
+    },
   })
   const page = await context.newPage()
   await openPlannedWeek(page)

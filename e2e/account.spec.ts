@@ -4,7 +4,7 @@ import { sql } from './db'
 test.use({ storageState: { cookies: [], origins: [] } })
 
 const EMAIL = 'deleted-runner@example.com'
-const PASSWORD = 'password123'
+const PASSWORD = 'violet-harbour-lantern-42'
 
 async function planSettingsCount() {
   const [{ count }] = await sql<{ count: number }>(
