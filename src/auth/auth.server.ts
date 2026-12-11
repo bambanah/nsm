@@ -1,8 +1,10 @@
 import { betterAuth } from 'better-auth'
+import { haveIBeenPwned } from 'better-auth/plugins'
 import { drizzleAdapter } from '@better-auth/drizzle-adapter'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { getRequestHeaders } from '@tanstack/react-start/server'
 import { db } from '@/db/db.server'
+import { MIN_PASSWORD_LENGTH } from '@/auth/password-strength'
 
 export const auth = betterAuth({
   baseURL: {
@@ -14,9 +16,16 @@ export const auth = betterAuth({
     ],
   },
   database: drizzleAdapter(db, { provider: 'sqlite' }),
-  emailAndPassword: { enabled: true },
+  emailAndPassword: { enabled: true, minPasswordLength: MIN_PASSWORD_LENGTH },
   user: { deleteUser: { enabled: true } },
-  plugins: [tanstackStartCookies()],
+  plugins: [
+    haveIBeenPwned({
+      enabled: process.env.DISABLE_BREACHED_PASSWORD_CHECK !== 'true',
+      customPasswordCompromisedMessage:
+        'This password has appeared in a data breach. Please choose a different one.',
+    }),
+    tanstackStartCookies(),
+  ],
 })
 
 export function getSession() {

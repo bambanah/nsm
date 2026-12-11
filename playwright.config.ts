@@ -21,6 +21,7 @@ export default defineConfig({
     env: {
       WRANGLER_PERSIST_DIR: `${persistTo}/v3`,
       BETTER_AUTH_SECRET: 'Xn3vQ8pZr2LkT7wYb5HcJ9mFd4sGa6Ue',
+      DISABLE_BREACHED_PASSWORD_CHECK: 'true',
     },
   },
 })
