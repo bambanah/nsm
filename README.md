@@ -9,8 +9,9 @@ The database is the Cloudflare D1 database bound as `DB` in `wrangler.jsonc`. Th
 | Variable | Purpose |
 |---|---|
 | `BETTER_AUTH_SECRET` | Random secret for signing sessions, e.g. `openssl rand -base64 32` |
-| `BETTER_AUTH_URL` | Public base URL of the app, e.g. `http://localhost:3000` |
 | `INTERVALS_KEY_SECRET` | 32 random bytes, base64, that encrypt stored intervals.icu API keys, e.g. `openssl rand -base64 32`. Changing it makes stored keys unreadable, so runners re-enter them |
+
+Better Auth works out its base URL from each request's host, which must be in the `allowedHosts` list in `src/auth/auth.server.ts`: `nsm.lachie.xyz`, `nsm.lachlanu.workers.dev`, Preview URLs on `*-nsm.lachlanu.workers.dev`, and `localhost` on any port. Add a host there before serving the app from a new domain.
 
 ## Local development
 
@@ -34,9 +35,9 @@ Other scripts: `pnpm test`, `pnpm lint`, `pnpm format`, `pnpm typecheck`, `pnpm 
 ## Deploying to Cloudflare Workers
 
 1. Run `pnpm exec wrangler login`.
-2. Set the secrets once with `pnpm exec wrangler secret put BETTER_AUTH_SECRET` and `pnpm exec wrangler secret put INTERVALS_KEY_SECRET`, and set `BETTER_AUTH_URL` to the public URL the same way.
+2. Set the secrets once with `pnpm exec wrangler secret put BETTER_AUTH_SECRET` and `pnpm exec wrangler secret put INTERVALS_KEY_SECRET`.
 3. Run `pnpm cf:deploy`. It builds the Worker, applies pending migrations to the remote D1 database, then deploys.
 
-Branch builds deploy a Preview with `pnpm cf:preview`, which applies pending migrations to the shared `nsm-preview` D1 database (configured in `wrangler.preview-migrations.jsonc` and the `previews` block of `wrangler.jsonc`) and then runs `wrangler preview`. Previews do not inherit production secrets: set them once for new Previews with `pnpm exec wrangler preview base-config secret put BETTER_AUTH_SECRET` and `pnpm exec wrangler preview base-config secret put INTERVALS_KEY_SECRET`. Leave `BETTER_AUTH_URL` unset for Previews, because each one has its own URL.
+Branch builds deploy a Preview with `pnpm cf:preview`, which applies pending migrations to the shared `nsm-preview` D1 database (configured in `wrangler.preview-migrations.jsonc` and the `previews` block of `wrangler.jsonc`) and then runs `wrangler preview`. Previews do not inherit production secrets: set them once for new Previews with `pnpm exec wrangler preview base-config secret put BETTER_AUTH_SECRET` and `pnpm exec wrangler preview base-config secret put INTERVALS_KEY_SECRET`.
 
 Scheduled Sync runs from an hourly Cron Trigger that the build adds to the generated Wrangler config.

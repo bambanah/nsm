@@ -5,6 +5,14 @@ import { getRequestHeaders } from '@tanstack/react-start/server'
 import { db } from '@/db/db.server'
 
 export const auth = betterAuth({
+  baseURL: {
+    allowedHosts: [
+      'nsm.lachie.xyz',
+      'nsm.lachlanu.workers.dev',
+      '*-nsm.lachlanu.workers.dev',
+      'localhost:*',
+    ],
+  },
   database: drizzleAdapter(db, { provider: 'sqlite' }),
   emailAndPassword: { enabled: true },
   user: { deleteUser: { enabled: true } },

@@ -20,7 +20,6 @@ export default defineConfig({
     url: baseURL,
     env: {
       WRANGLER_PERSIST_DIR: `${persistTo}/v3`,
-      BETTER_AUTH_URL: baseURL,
       BETTER_AUTH_SECRET: 'Xn3vQ8pZr2LkT7wYb5HcJ9mFd4sGa6Ue',
     },
   },
