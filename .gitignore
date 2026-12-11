@@ -14,3 +14,4 @@ todos.json
 /playwright/.auth
 /playwright-report
 /test-results
+worker-configuration.d.ts

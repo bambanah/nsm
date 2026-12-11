@@ -5,7 +5,7 @@ import { getRequestHeaders } from '@tanstack/react-start/server'
 import { db } from '@/db/db.server'
 
 export const auth = betterAuth({
-  database: drizzleAdapter(db, { provider: 'pg' }),
+  database: drizzleAdapter(db, { provider: 'sqlite' }),
   emailAndPassword: { enabled: true },
   user: { deleteUser: { enabled: true } },
   plugins: [tanstackStartCookies()],
