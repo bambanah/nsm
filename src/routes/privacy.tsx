@@ -60,6 +60,11 @@ function Privacy() {
             except the services you choose to connect. The app sets a single cookie to keep you
             signed in. It does not use analytics or tracking.
           </p>
+          <p>
+            When you choose a password, we check it against the Have I Been Pwned list of passwords
+            exposed in data breaches. Only the first five characters of a hash of the password are
+            sent, so the service never sees your password or learns who you are.
+          </p>
         </Section>
 
         <Section title="Where it is stored">

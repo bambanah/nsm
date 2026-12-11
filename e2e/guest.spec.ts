@@ -9,7 +9,11 @@ const chosenSession = (page: Page) =>
   page.getByRole('combobox').filter({ hasText: '2×10′ @30K', hasNotText: '(planner)' })
 
 const selectSubTDay = (page: Page) =>
-  page.getByRole('listitem').getByRole('button', { name: /Sub-threshold/ }).first().click()
+  page
+    .getByRole('listitem')
+    .getByRole('button', { name: /Sub-threshold/ })
+    .first()
+    .click()
 
 async function signOut(page: Page) {
   await page.getByRole('button', { name: 'Account', exact: true }).click()
@@ -71,7 +75,7 @@ test("a Guest who signs up keeps their plan as the account's plan", async ({ pag
   await page.getByRole('button', { name: 'No account? Sign up' }).click()
   await page.getByLabel('Name').fill('Guest Runner')
   await page.getByLabel('Email').fill('guest@example.com')
-  await page.getByLabel('Password').fill('password123')
+  await page.getByLabel('Password').fill('violet-harbour-lantern-42')
   await page.getByRole('button', { name: 'Sign up' }).click()
 
   await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible()
@@ -92,14 +96,14 @@ test('signing out and back in shows the account plan', async ({ page }) => {
   await page.getByRole('button', { name: 'No account? Sign up' }).click()
   await page.getByLabel('Name').fill('Returning Runner')
   await page.getByLabel('Email').fill('returning@example.com')
-  await page.getByLabel('Password').fill('password123')
+  await page.getByLabel('Password').fill('violet-harbour-lantern-42')
   await page.getByRole('button', { name: 'Sign up' }).click()
   await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible()
 
   await signOut(page)
   await page.getByRole('link', { name: 'Sign in' }).first().click()
   await page.getByLabel('Email').fill('returning@example.com')
-  await page.getByLabel('Password').fill('password123')
+  await page.getByLabel('Password').fill('violet-harbour-lantern-42')
   await page.getByRole('main').getByRole('button', { name: 'Sign in' }).click()
 
   await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible()

@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { authClient } from '@/auth/auth-client'
+import { MIN_PASSWORD_LENGTH } from '@/auth/password-strength'
+import { PasswordStrengthMeter } from '@/components/password-strength-meter'
 import { getUser } from '@/auth/auth.functions'
 import { clearGuestPlanningState, loadGuestPlanningState } from '@/guest/guest-plan'
 import { adoptGuestPlanningState } from '@/plan-settings/plan-settings.functions'
@@ -21,6 +23,9 @@ function SignIn() {
   const router = useRouter()
   const [isSignUp, setIsSignUp] = useState(false)
   const [error, setError] = useState<string>()
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -53,12 +58,27 @@ function SignIn() {
         {isSignUp && (
           <div className="flex flex-col gap-2">
             <Label htmlFor="name">Name</Label>
-            <Input id="name" name="name" required autoComplete="name" />
+            <Input
+              id="name"
+              name="name"
+              required
+              autoComplete="name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
           </div>
         )}
         <div className="flex flex-col gap-2">
           <Label htmlFor="email">Email</Label>
-          <Input id="email" name="email" type="email" required autoComplete="email" />
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="password">Password</Label>
@@ -67,9 +87,18 @@ function SignIn() {
             name="password"
             type="password"
             required
-            minLength={8}
+            minLength={isSignUp ? MIN_PASSWORD_LENGTH : undefined}
             autoComplete={isSignUp ? 'new-password' : 'current-password'}
+            aria-describedby={isSignUp ? 'password-hint' : undefined}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
           />
+          {isSignUp && (
+            <PasswordStrengthMeter
+              password={password}
+              userInputs={[...name.split(/\s+/), ...email.split('@')]}
+            />
+          )}
         </div>
         {error && <p className="text-destructive text-sm">{error}</p>}
         <Button type="submit">{isSignUp ? 'Sign up' : 'Sign in'}</Button>
