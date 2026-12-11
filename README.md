@@ -37,4 +37,6 @@ Other scripts: `pnpm test`, `pnpm lint`, `pnpm format`, `pnpm typecheck`, `pnpm 
 2. Set the secrets once with `pnpm exec wrangler secret put BETTER_AUTH_SECRET` and `pnpm exec wrangler secret put INTERVALS_KEY_SECRET`, and set `BETTER_AUTH_URL` to the public URL the same way.
 3. Run `pnpm cf:deploy`. It builds the Worker, applies pending migrations to the remote D1 database, then deploys.
 
+Branch builds deploy a Preview with `pnpm cf:preview`, which applies pending migrations to the shared `nsm-preview` D1 database (configured in `wrangler.preview-migrations.jsonc` and the `previews` block of `wrangler.jsonc`) and then runs `wrangler preview`. Previews do not inherit production secrets: set them once for new Previews with `pnpm exec wrangler preview base-config secret put BETTER_AUTH_SECRET` and `pnpm exec wrangler preview base-config secret put INTERVALS_KEY_SECRET`. Leave `BETTER_AUTH_URL` unset for Previews, because each one has its own URL.
+
 Scheduled Sync runs from an hourly Cron Trigger that the build adds to the generated Wrangler config.

@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nsm",
+  "d1_databases": [
+    {
+      "binding": "PREVIEW_DB",
+      "database_name": "nsm-preview",
+      "database_id": "098742c2-3cd1-4b2f-9110-c85a58b5d16c",
+      "migrations_dir": "drizzle",
+    },
+  ],
+}
