@@ -1,6 +1,8 @@
 import { HeadContent, Link, Scripts, createRootRoute } from '@tanstack/react-router'
 import { Toaster } from '@/components/ui/sonner'
+import { savedGuestPlanScript } from '@/guest/guest-plan-key'
 
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url'
 import favicon from '../favicon.svg?url'
 import appCss from '../styles.css?url'
 
@@ -21,6 +23,13 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: 'stylesheet', href: appCss },
+      {
+        rel: 'preload',
+        href: interLatin,
+        as: 'font',
+        type: 'font/woff2',
+        crossOrigin: 'anonymous',
+      },
       { rel: 'icon', href: favicon, type: 'image/svg+xml' },
     ],
   }),
@@ -31,7 +40,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript + savedGuestPlanScript }} />
         <HeadContent />
       </head>
       <body>

@@ -1,7 +1,6 @@
 import { planningState, type PlanningState } from '@/planner/planning-state'
 import { planningStateSchema } from '@/planner/schemas'
-
-const KEY = 'guestPlan'
+import { GUEST_PLAN_KEY as KEY } from '@/guest/guest-plan-key'
 
 export function loadGuestPlanningState(): PlanningState | null {
   try {

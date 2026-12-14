@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useRouter } from '@tanstack/react-router'
-import { format, formatDistanceToNow } from 'date-fns'
+import { format, formatDistance } from 'date-fns'
+import { TZDate } from '@date-fns/tz'
 import { CircleAlertIcon, CircleCheckIcon, HistoryIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from 'cn'
@@ -25,6 +26,7 @@ import {
   syncWeek,
 } from '@/sync/sync.functions'
 import { nextSyncTime } from '@/sync/sync-time'
+import { browserTimeZone } from '@/lib/clock'
 
 export type SyncState = Awaited<ReturnType<typeof getSyncState>>
 
@@ -34,7 +36,8 @@ const HOURS = Array.from({ length: 24 }, (_, hour) => hour)
 
 const formatHour = (hour: number) => `${String(hour).padStart(2, '0')}:00`
 
-const browserTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone
+const formatTime = (date: Date, timeZone: string) =>
+  format(new TZDate(date, timeZone), 'EEE d MMM HH:mm')
 
 const TRIGGER_LABELS: Record<SyncRecord['trigger'], string> = {
   manual: 'Manual',
@@ -54,17 +57,20 @@ const OUTCOME_ICONS = {
 }
 
 export function SyncSection({
+  now,
+  timeZone,
   week,
   syncState: { hasApiKey, scheduledSync, syncHistory, lastSync },
   disabled,
   isGuest,
 }: {
+  now: Date
+  timeZone: string
   week: Week
   syncState: SyncState
   disabled: boolean
   isGuest: boolean
 }) {
-  const [now] = useState(() => new Date())
   // Decided once, so finishing setup doesn't hide the controls being used.
   const [collapsed] = useState(() => hasApiKey && !!scheduledSync?.enabled)
   const next =
@@ -77,7 +83,7 @@ export function SyncSection({
         <ScheduledSyncSection scheduledSync={scheduledSync} hasApiKey={hasApiKey} />
         <ApiKeySection hasApiKey={hasApiKey} />
       </div>
-      <SyncHistory records={syncHistory} />
+      <SyncHistory records={syncHistory} timeZone={timeZone} />
     </div>
   )
 
@@ -93,16 +99,16 @@ export function SyncSection({
                   Last Synced{' '}
                   <span
                     className="font-semibold text-foreground"
-                    title={format(lastSync.ranAt, 'EEE d MMM HH:mm')}
+                    title={formatTime(lastSync.ranAt, timeZone)}
                   >
-                    {formatDistanceToNow(lastSync.ranAt, { addSuffix: true })}
+                    {formatDistance(lastSync.ranAt, now, { addSuffix: true })}
                   </span>{' '}
                   · {weekLabel(lastSync.monday)}
                 </>
               ) : (
                 'Not Synced yet'
               )}
-              {next && ` · Next ${format(next, 'EEE d MMM HH:mm')}`}
+              {next && ` · Next ${formatTime(next, timeZone)}`}
             </p>
           )}
         </div>
@@ -124,10 +130,14 @@ export function SyncSection({
 }
 
 export function SyncStatus({
+  now,
+  timeZone,
   synced,
   latest,
   disabled,
 }: {
+  now: Date
+  timeZone: string
   synced?: SyncState['recentSyncs'][number]
   latest?: SyncRecord
   disabled: boolean
@@ -142,7 +152,7 @@ export function SyncStatus({
         >
           <CircleAlertIcon className="size-4 shrink-0" />
           <p className="flex-1">
-            Last attempt failed {formatDistanceToNow(latest.ranAt, { addSuffix: true })}:{' '}
+            Last attempt failed {formatDistance(latest.ranAt, now, { addSuffix: true })}:{' '}
             {latest.error}
           </p>
           <SyncAgain monday={latest.monday} disabled={disabled} />
@@ -153,8 +163,8 @@ export function SyncStatus({
           <span>
             Week of <span className="font-bold text-foreground">{weekLabel(synced.monday)}</span> ·
             Synced{' '}
-            <span title={format(synced.ranAt, 'EEE d MMM HH:mm')}>
-              {formatDistanceToNow(synced.ranAt, { addSuffix: true })}
+            <span title={formatTime(synced.ranAt, timeZone)}>
+              {formatDistance(synced.ranAt, now, { addSuffix: true })}
             </span>
           </span>
           {synced.differs && (
@@ -349,7 +359,7 @@ function ApiKeySection({ hasApiKey }: { hasApiKey: boolean }) {
   )
 }
 
-function SyncHistory({ records }: { records: SyncRecord[] }) {
+function SyncHistory({ records, timeZone }: { records: SyncRecord[]; timeZone: string }) {
   return (
     <section className="flex min-w-0 flex-col gap-1 py-4 max-md:border-t">
       <h3 className="px-4 font-semibold">Sync History</h3>
@@ -394,7 +404,7 @@ function SyncHistory({ records }: { records: SyncRecord[] }) {
                       )}
                     </td>
                     <td className="whitespace-nowrap text-muted-foreground tabular-nums">
-                      {format(r.ranAt, 'EEE d MMM HH:mm')}
+                      {formatTime(r.ranAt, timeZone)}
                     </td>
                     <td className="text-muted-foreground">{TRIGGER_LABELS[r.trigger]}</td>
                   </tr>

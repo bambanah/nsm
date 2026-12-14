@@ -1,6 +1,7 @@
-import { z } from 'zod'
+import * as z from 'zod/mini'
 import {
   DAY_PREFERENCES,
+  type DayPreference,
   DEFAULT_EASY_HEART_RATE_MAX_PERCENT,
   DEFAULT_EASY_HEART_RATE_MIN_PERCENT,
   WEEKDAYS,
@@ -11,15 +12,15 @@ export const planSettingsSchema = z.object({
   weeklyDurationMinutes: z.number(),
   warmUpMinutes: z.number(),
   coolDownMinutes: z.number(),
-  dayPreferences: z.partialRecord(z.enum(WEEKDAYS), z.enum(DAY_PREFERENCES).exclude(['default'])),
-  shuffle: z
-    .int()
-    .min(0)
-    .max(2 ** 31 - 1),
+  dayPreferences: z.partialRecord(
+    z.enum(WEEKDAYS),
+    z.enum(DAY_PREFERENCES.filter((p) => p !== 'default') as Exclude<DayPreference, 'default'>[]),
+  ),
+  shuffle: z.int().check(z.minimum(0), z.maximum(2 ** 31 - 1)),
   // Defaults keep Guest plans saved before Easy Heart Rate existed.
-  easyHeartRateMinPercent: z.number().default(DEFAULT_EASY_HEART_RATE_MIN_PERCENT),
-  easyHeartRateMaxPercent: z.number().default(DEFAULT_EASY_HEART_RATE_MAX_PERCENT),
-  fiveKSeconds: z.number().nullable(),
+  easyHeartRateMinPercent: z._default(z.number(), DEFAULT_EASY_HEART_RATE_MIN_PERCENT),
+  easyHeartRateMaxPercent: z._default(z.number(), DEFAULT_EASY_HEART_RATE_MAX_PERCENT),
+  fiveKSeconds: z.nullable(z.number()),
 })
 
 const weekdaySchema = z.object({
@@ -32,11 +33,11 @@ const repFormatSchema = z.object({
   repMinutes: z.int(),
 })
 
-const sessionChoiceSchema = weekdaySchema.extend({ repFormat: repFormatSchema })
+const sessionChoiceSchema = z.extend(weekdaySchema, { repFormat: repFormatSchema })
 
-export const chooseSessionSchema = weekdaySchema.extend({
+export const chooseSessionSchema = z.extend(weekdaySchema, {
   settings: planSettingsSchema,
-  repFormat: repFormatSchema.optional(),
+  repFormat: z.optional(repFormatSchema),
 })
 
 export const planningStateSchema = z.object({

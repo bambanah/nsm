@@ -82,6 +82,7 @@ test("a Guest who signs up keeps their plan as the account's plan", async ({ pag
   expect(await guestPlan(page)).toBeNull()
   await page.reload()
   await expect(page.getByLabel('Weekly Duration hours')).toHaveValue('7')
+  await expect(page.getByLabel('Weekly Duration hours')).toBeEditable()
   await selectSubTDay(page)
   await expect(chosenSession(page)).toBeVisible()
 

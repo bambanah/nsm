@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { Explained } from '@/components/explained'
@@ -13,9 +13,10 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { WeekView } from '@/components/week-view'
-import { authClient } from '@/auth/auth-client'
 import { getUser } from '@/auth/auth.functions'
 import { loadGuestPlanningState, saveGuestPlanningState } from '@/guest/guest-plan'
+import { GUEST_PLAN_PENDING_ATTRIBUTE } from '@/guest/guest-plan-key'
+import { requestTimeZone, useBrowserTimeZone, useHydrated } from '@/lib/clock'
 import { getPlanSettings, savePlanSettings } from '@/plan-settings/plan-settings.functions'
 import { getSyncState } from '@/sync/sync.functions'
 import {
@@ -42,12 +43,15 @@ import {
 } from '@/planner/validate'
 
 export const Route = createFileRoute('/')({
-  ssr: 'data-only',
   head: () => ({ meta: [{ title: 'NSM | Planner' }] }),
   beforeLoad: async () => ({ user: await getUser() }),
   loader: async ({ context: { user } }) => {
+    const clock = { now: Date.now(), timeZone: requestTimeZone() }
+    const shuffle = randomShuffle()
     if (!user)
       return {
+        clock,
+        shuffle,
         settings: null,
         sessionChoices: [],
         syncState: {
@@ -63,7 +67,7 @@ export const Route = createFileRoute('/')({
       getSessionChoices(),
       getSyncState(),
     ])
-    return { settings, sessionChoices, syncState }
+    return { clock, shuffle, settings, sessionChoices, syncState }
   },
   component: Home,
 })
@@ -133,18 +137,36 @@ const PREFERENCE_LABELS: Record<DayPreference, string> = {
 
 function Home() {
   const { user } = Route.useRouteContext()
-  return <Planner key={user?.id ?? 'guest'} />
+  const hydrated = useHydrated()
+  const savedGuestState = useMemo(
+    () => (hydrated && !user ? loadGuestPlanningState() : null),
+    [hydrated, user],
+  )
+  return (
+    <Planner
+      key={user?.id ?? (savedGuestState ? 'saved-guest' : 'guest')}
+      initialGuestState={savedGuestState}
+      hydrated={hydrated}
+    />
+  )
 }
 
 const GUEST_WARNED_KEY = 'guestWarned'
 const NO_SESSION_CHOICES: SessionChoice[] = []
 
-function Planner() {
+function Planner({
+  initialGuestState,
+  hydrated,
+}: {
+  initialGuestState: PlanningState | null
+  hydrated: boolean
+}) {
   const loaded = Route.useLoaderData()
   const { user } = Route.useRouteContext()
   const router = useRouter()
   const navigate = useNavigate()
-  const [guestState, setGuestState] = useState(() => (user ? null : loadGuestPlanningState()))
+  const [guestState, setGuestState] = useState(initialGuestState)
+  const timeZone = useBrowserTimeZone(loaded.clock.timeZone)
   const saved = user ? loaded.settings : (guestState?.settings ?? null)
   const sessionChoices = user
     ? loaded.sessionChoices
@@ -158,7 +180,7 @@ function Planner() {
           warmUp: '10',
           coolDown: '10',
           dayPreferences: {},
-          shuffle: randomShuffle(),
+          shuffle: loaded.shuffle,
           easyHeartRateMin: String(DEFAULT_EASY_HEART_RATE_MIN_PERCENT),
           easyHeartRateMax: String(DEFAULT_EASY_HEART_RATE_MAX_PERCENT),
           fiveKTime: '',
@@ -221,6 +243,7 @@ function Planner() {
   }
 
   const signOut = async () => {
+    const { authClient } = await import('@/auth/auth-client')
     await authClient.signOut()
     await router.invalidate()
   }
@@ -228,11 +251,15 @@ function Planner() {
   return (
     <div className="flex min-h-dvh flex-col text-sm">
       {user ? <AppHeader user={user} onSignOut={signOut} /> : <AppHeader showSignIn />}
-      <div className="grid flex-1 grid-cols-1 md:grid-cols-[18rem_1fr]">
+      <div
+        className="grid flex-1 grid-cols-1 md:grid-cols-[18rem_1fr]"
+        {...(!user && !hydrated && { [GUEST_PLAN_PENDING_ATTRIBUTE]: '' })}
+      >
         <aside className="flex flex-col gap-5 bg-card p-4 max-md:order-last max-md:border-t md:border-r">
           <Section title="Plan">
             <Row label="Weekly Duration" htmlFor="weekly-hours">
               <NumberInput
+                readOnly={!hydrated}
                 id="weekly-hours"
                 aria-label="Weekly Duration hours"
                 value={form.hours}
@@ -246,6 +273,7 @@ function Planner() {
               />
               <span className="text-muted-foreground">h</span>
               <NumberInput
+                readOnly={!hydrated}
                 aria-label="Weekly Duration minutes"
                 value={form.minutes}
                 max={59}
@@ -255,6 +283,7 @@ function Planner() {
             </Row>
             <Row label="Warm-up" htmlFor="warm-up">
               <NumberInput
+                readOnly={!hydrated}
                 id="warm-up"
                 value={form.warmUp}
                 max={99}
@@ -264,6 +293,7 @@ function Planner() {
             </Row>
             <Row label="Cool-down" htmlFor="cool-down">
               <NumberInput
+                readOnly={!hydrated}
                 id="cool-down"
                 value={form.coolDown}
                 max={99}
@@ -279,6 +309,7 @@ function Planner() {
                 id="five-k-time"
                 className="w-16 px-2 text-right font-semibold tabular-nums"
                 placeholder="19:45"
+                readOnly={!hydrated}
                 value={form.fiveKTime}
                 onChange={(e) => update({ fiveKTime: e.target.value })}
               />
@@ -307,6 +338,7 @@ function Planner() {
               }
             >
               <NumberInput
+                readOnly={!hydrated}
                 aria-label="Easy heart rate low"
                 value={form.easyHeartRateMin}
                 max={99}
@@ -314,6 +346,7 @@ function Planner() {
               />
               <span className="text-muted-foreground">-</span>
               <NumberInput
+                readOnly={!hydrated}
                 aria-label="Easy heart rate high"
                 value={form.easyHeartRateMax}
                 max={99}
@@ -375,6 +408,9 @@ function Planner() {
           {actionError && <p className="text-destructive">{actionError}</p>}
           {errors.length === 0 ? (
             <WeekView
+              key={timeZone}
+              now={loaded.clock.now}
+              timeZone={timeZone}
               settings={settings}
               sessionChoices={sessionChoices}
               paces={paces}

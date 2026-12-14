@@ -1,9 +1,8 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link, useRouter } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { HoverPopover } from '@/components/hover-popover'
 import { Button } from '@/components/ui/button'
-import { Calendar } from '@/components/ui/calendar'
 import {
   Dialog,
   DialogClose,
@@ -19,22 +18,8 @@ import { DAY_TYPE_LABELS, WEEKDAYS, type Week } from '@/planner/planner'
 import { repFormatLabel } from '@/planner/rep-formats'
 import { syncWeek } from '@/sync/sync.functions'
 
-const weekOf = (monday: string) => ({
-  from: parseDate(monday),
-  to: parseDate(addDaysTo(monday, 6)),
-})
-
-const selectedWeek = (monday?: string) =>
-  monday
-    ? {
-        range_start: parseDate(monday),
-        range_middle: {
-          from: parseDate(addDaysTo(monday, 1)),
-          to: parseDate(addDaysTo(monday, 5)),
-        },
-        range_end: parseDate(addDaysTo(monday, 6)),
-      }
-    : {}
+const loadSyncCalendar = () => import('@/components/sync-calendar')
+const SyncCalendar = lazy(loadSyncCalendar)
 
 export function SyncDialog({
   week,
@@ -97,7 +82,12 @@ export function SyncDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
-        <Button variant="secondary" disabled={disabled}>
+        <Button
+          variant="secondary"
+          disabled={disabled}
+          onPointerEnter={loadSyncCalendar}
+          onFocus={loadSyncCalendar}
+        >
           Sync now
         </Button>
       </DialogTrigger>
@@ -105,22 +95,15 @@ export function SyncDialog({
         <DialogHeader>
           <DialogTitle>Sync Week</DialogTitle>
         </DialogHeader>
-        <Calendar
-          // Below md the months stack, so show only the first
-          className="bg-transparent max-md:mx-auto max-md:[&_.rdp-month~.rdp-month]:hidden"
-          numberOfMonths={2}
-          weekStartsOn={1}
-          defaultMonth={parseDate(currentMonday)}
-          disabled={{ before: parseDate(currentMonday) }}
-          onDayClick={(day) => setMonday(mondayOf(day))}
-          onDayMouseEnter={(day) => setHovered(mondayOf(day))}
-          onDayMouseLeave={() => setHovered(undefined)}
-          modifiers={{
-            ...selectedWeek(monday),
-            hovered: hovered && hovered >= currentMonday ? weekOf(hovered) : [],
-          }}
-          modifiersClassNames={{ hovered: 'bg-muted' }}
-        />
+        <Suspense fallback={<div className="h-80 w-full md:w-[37rem]" />}>
+          <SyncCalendar
+            currentMonday={currentMonday}
+            monday={monday}
+            hovered={hovered}
+            onSelect={setMonday}
+            onHover={setHovered}
+          />
+        </Suspense>
         <p className="font-semibold">{monday ? weekLabel(monday) : 'Pick a week'}</p>
         {monday && <Activities week={week} monday={monday} />}
         {error && <p className="text-destructive">{error}</p>}
