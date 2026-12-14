@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useRouter } from '@tanstack/react-router'
 import { toast } from 'sonner'
-import { authClient } from '@/auth/auth-client'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -36,6 +35,7 @@ export function DeleteAccountDialog({
     setDeleting(true)
     setError(undefined)
     const password = String(new FormData(event.currentTarget).get('password'))
+    const { authClient } = await import('@/auth/auth-client')
     const { error } = await authClient.deleteUser({ password })
     setDeleting(false)
     if (error) return setError(error.message ?? 'Could not delete your account')

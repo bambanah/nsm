@@ -17,7 +17,7 @@ const saveUnreadableApiKey = () =>
 async function openPlannedWeek(page: Page) {
   await page.goto('/')
   const hours = page.getByLabel('Weekly Duration hours')
-  await expect(hours).toBeVisible()
+  await expect(hours).toBeEditable()
   if (!(await hours.inputValue())) await hours.fill('7')
 }
 

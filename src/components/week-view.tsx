@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ShuffleIcon } from 'lucide-react'
 import { cn } from 'cn'
 import { format } from 'date-fns'
+import { TZDate } from '@date-fns/tz'
 import { Explained } from '@/components/explained'
 import { SyncSection, SyncStatus, type SyncState } from '@/components/sync-section'
 import { Button } from '@/components/ui/button'
@@ -46,6 +47,8 @@ import { addDaysTo, parseDate } from '@/lib/week-dates'
 import { openingDayIndex, syncedWeek } from '@/sync/synced-week'
 
 export function WeekView({
+  now: nowMs,
+  timeZone,
   settings,
   sessionChoices,
   paces,
@@ -55,6 +58,8 @@ export function WeekView({
   onReshuffle,
   onChooseSession,
 }: {
+  now: number
+  timeZone: string
   settings: PlanSettings
   sessionChoices: SessionChoice[]
   paces?: Paces
@@ -65,7 +70,7 @@ export function WeekView({
   onChooseSession: (weekday: Weekday, repFormat?: RepFormat) => void
 }) {
   const week = deriveWeek(settings, sessionChoices)
-  const [now] = useState(() => new Date())
+  const now = new TZDate(nowMs, timeZone)
   const synced = syncedWeek(syncState.recentSyncs, now)
   const [selected, setSelected] = useState(() => openingDayIndex(synced, now))
   const day = week.days[selected]!
@@ -74,6 +79,8 @@ export function WeekView({
   return (
     <div className="flex flex-col gap-4">
       <SyncStatus
+        now={now}
+        timeZone={timeZone}
         synced={synced}
         latest={syncState.syncHistory[0]}
         disabled={syncDisabled || !syncState.hasApiKey}
@@ -158,7 +165,14 @@ export function WeekView({
           )
         }
       />
-      <SyncSection week={week} syncState={syncState} disabled={syncDisabled} isGuest={isGuest} />
+      <SyncSection
+        now={now}
+        timeZone={timeZone}
+        week={week}
+        syncState={syncState}
+        disabled={syncDisabled}
+        isGuest={isGuest}
+      />
     </div>
   )
 }
