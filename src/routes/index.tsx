@@ -24,6 +24,7 @@ import {
   getSessionChoices,
 } from '@/session-choices/session-choices.functions'
 import {
+  DAY_PREFERENCES,
   DEFAULT_EASY_HEART_RATE_MAX_PERCENT,
   DEFAULT_EASY_HEART_RATE_MIN_PERCENT,
   randomShuffle,
@@ -378,22 +379,14 @@ function Planner({
                   }}
                 >
                   <SelectTrigger size="sm" aria-label={weekday} className="w-fit font-semibold">
-                    <SelectValue />
+                    <SelectValue>
+                      <PreferenceOption preference={form.dayPreferences[weekday] ?? 'default'} />
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
-                    {Object.entries(PREFERENCE_LABELS).map(([value, label]) => (
-                      <SelectItem key={value} value={value}>
-                        <span className="inline-flex items-center gap-2">
-                          <span
-                            className="size-2 rounded-sm border"
-                            style={
-                              value === 'default'
-                                ? undefined
-                                : { background: `var(--day-${value})`, borderColor: 'transparent' }
-                            }
-                          />
-                          {label}
-                        </span>
+                    {DAY_PREFERENCES.map((preference) => (
+                      <SelectItem key={preference} value={preference}>
+                        <PreferenceOption preference={preference} />
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -428,6 +421,22 @@ function Planner({
         </main>
       </div>
     </div>
+  )
+}
+
+function PreferenceOption({ preference }: { preference: DayPreference }) {
+  return (
+    <span className="inline-flex items-center gap-2">
+      <span
+        className="size-2 rounded-sm border"
+        style={
+          preference === 'default'
+            ? undefined
+            : { background: `var(--day-${preference})`, borderColor: 'transparent' }
+        }
+      />
+      {PREFERENCE_LABELS[preference]}
+    </span>
   )
 }
 
